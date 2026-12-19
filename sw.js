@@ -1,5 +1,4 @@
-// ... existing code ...
-const CACHE_NAME = 'boneco-lento-v4';
+const CACHE_NAME = 'boneco-lento-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -32,24 +31,6 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
-  // Navegação sempre tenta buscar o HTML novo primeiro
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => caches.match(event.request) || caches.match('./bonecolento.html'))
-    );
-    return;
-  }
-
-  // Demais arquivos: network-first com fallback no cache
   event.respondWith(
     fetch(event.request)
       .then((res) => {
