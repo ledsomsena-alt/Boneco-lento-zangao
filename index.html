@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Boneco Lento">
-    <link rel="manifest" href="manifest-bonecolento.json">
+    <link id="pwa-manifest" rel="manifest" href="manifest.json">
     <title>Boneco Lento — Zangão Trick Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@
     <div class="max-w-md mx-auto px-4 pt-5 space-y-5">
         <header class="flex flex-col items-center text-center space-y-2">
             <div class="flex items-center gap-2 self-end">
-                <button onclick="instalarBonecoLento()" class="px-3 py-1 rounded-xl bg-[#091527] border border-bl-orange/40 text-[10px] font-bold text-bl-amber">
+                <button id="btn-install-bl" onclick="instalarBonecoLento()" class="px-3 py-1 rounded-xl bg-[#091527] border border-bl-orange/40 text-[10px] font-bold text-bl-amber">
                     ↓ Instalar App
                 </button>
             </div>
@@ -180,16 +180,79 @@
         function abrirModal(t, d) { document.getElementById('modal-title').textContent = t; document.getElementById('modal-desc').textContent = d; document.getElementById('bl-modal').classList.remove('hidden'); }
         function fecharModal() { document.getElementById('bl-modal').classList.add('hidden'); }
 
+        (function setupManifest() {
+            try {
+                const svgIcon = encodeURIComponent(
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+                    '<rect width="512" height="512" rx="112" fill="#040914"/>' +
+                    '<circle cx="256" cy="256" r="165" fill="none" stroke="#00C2FF" stroke-width="24"/>' +
+                    '<text x="256" y="292" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="136" fill="#00C2FF">BL</text>' +
+                    '</svg>'
+                );
+                const manifest = {
+                    name: 'Boneco Lento',
+                    short_name: 'Boneco Lento',
+                    start_url: './',
+                    scope: './',
+                    display: 'standalone',
+                    background_color: '#040914',
+                    theme_color: '#00C2FF',
+                    icons: [
+                        { src: `data:image/svg+xml,${svgIcon}`, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.getElementById('pwa-manifest');
+                if (link) link.href = URL.createObjectURL(blob);
+            } catch (_) {}
+        })();
+
         let blDeferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); blDeferredPrompt = e; });
-        async function instalarBonecoLento() {
-            if (!blDeferredPrompt) { abrirModal('Instalar Boneco Lento', 'No Chrome: 3 pontinhos (⋮) > Instalar app ou Adicionar à tela inicial.'); return; }
-            blDeferredPrompt.prompt(); await blDeferredPrompt.userChoice; blDeferredPrompt = null;
+        const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        function syncInstallButton() {
+            const btn = document.getElementById('btn-install-bl');
+            if (!btn) return;
+            if (isStandalone()) {
+                btn.textContent = '✓ Instalado';
+                btn.classList.add('opacity-75');
+            }
         }
 
-        if ('serviceWorker' in navigator) {
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            blDeferredPrompt = e;
+            syncInstallButton();
+        });
+        window.addEventListener('appinstalled', () => {
+            blDeferredPrompt = null;
+            syncInstallButton();
+            abrirModal('App instalado', 'Boneco Lento foi adicionado à sua tela inicial.');
+        });
+
+        async function instalarBonecoLento() {
+            if (isStandalone()) {
+                abrirModal('Já instalado', 'O Boneco Lento já está rodando como aplicativo.');
+                return;
+            }
+            if (!blDeferredPrompt) {
+                const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+                abrirModal(
+                    'Instalar Boneco Lento',
+                    isIos
+                        ? 'No Safari: toque em Compartilhar e depois em Adicionar à Tela de Início.'
+                        : 'No Chrome: toque nos 3 pontinhos (⋮) > Instalar app ou Adicionar à tela inicial.'
+                );
+                return;
+            }
+            blDeferredPrompt.prompt();
+            await blDeferredPrompt.userChoice;
+            blDeferredPrompt = null;
+        }
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').then((reg) => {
+                navigator.serviceWorker.register('./sw.js').then((reg) => {
                     reg.update();
                     reg.addEventListener('updatefound', () => {
                         const nw = reg.installing;
@@ -202,9 +265,9 @@
             });
         }
 
+        syncInstallButton();
         window.addEventListener('resize', renderSwipe);
         setupSwipe(); renderSwipe();
     </script>
 </body>
 </html>
-```
