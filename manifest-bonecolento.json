@@ -1,7 +1,7 @@
 {
 
 
-"id": "./",
+"id": "./index.html",
 
 
 "name": "Boneco Lento",
@@ -10,7 +10,7 @@
 "short_name": "Boneco Lento",
 
 
-"start_url": "./",
+"start_url": "./index.html",
 
 
 "scope": "./",
