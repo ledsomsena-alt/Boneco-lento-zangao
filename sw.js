@@ -1,12 +1,5 @@
-const CACHE_NAME = 'boneco-lento-v5';
-const ASSETS = [
-  './',
-  './index.html',
-  './bonecolento.html',
-  './manifest-bonecolento.json',
-  './icon-192.png',
-  './icon-512.png'
-];
+const CACHE_NAME = 'boneco-lento-index-v1';
+const ASSETS = ['./', './index.html', './manifest-bonecolento.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -32,7 +25,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 200) {
           const clone = res.clone();
