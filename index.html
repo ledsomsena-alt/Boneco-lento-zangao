@@ -134,27 +134,32 @@
         const state = { lentoAtivo: false, vinculada: false, pro: { mira: false, recuo: false, touch: false, precisao: false } };
 
         function gerarIconePng(tamanho) {
-            const canvas = document.createElement('canvas');
-            canvas.width = tamanho;
-            canvas.height = tamanho;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#040914';
-            ctx.fillRect(0, 0, tamanho, tamanho);
-            ctx.strokeStyle = '#00C2FF';
-            ctx.lineWidth = Math.max(6, Math.round(tamanho * 0.04));
-            ctx.strokeRect(tamanho * 0.08, tamanho * 0.08, tamanho * 0.84, tamanho * 0.84);
-            ctx.fillStyle = '#00C2FF';
-            ctx.font = `900 italic ${Math.round(tamanho * 0.34)}px Inter, Arial, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('BL', tamanho / 2, tamanho * 0.54);
-            return canvas.toDataURL('image/png');
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = tamanho;
+                canvas.height = tamanho;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#040914';
+                ctx.fillRect(0, 0, tamanho, tamanho);
+                ctx.strokeStyle = '#00C2FF';
+                ctx.lineWidth = Math.max(6, Math.round(tamanho * 0.04));
+                ctx.strokeRect(tamanho * 0.08, tamanho * 0.08, tamanho * 0.84, tamanho * 0.84);
+                ctx.fillStyle = '#00C2FF';
+                ctx.font = `900 italic ${Math.round(tamanho * 0.34)}px Inter, Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('BL', tamanho / 2, tamanho * 0.54);
+                return canvas.toDataURL('image/png');
+            } catch (_) {
+                return '';
+            }
         }
 
         (function configurarPwaAutomatico() {
             try {
                 const icon192 = gerarIconePng(192);
                 const icon512 = gerarIconePng(512);
+                if (!icon192 || !icon512) return;
 
                 const appleLink = document.createElement('link');
                 appleLink.rel = 'apple-touch-icon';
@@ -162,10 +167,10 @@
                 document.head.appendChild(appleLink);
 
                 const manifest = {
-                    id: './',
+                    id: './index.html',
                     name: 'Boneco Lento',
                     short_name: 'Boneco Lento',
-                    start_url: './',
+                    start_url: './index.html',
                     scope: './',
                     display: 'standalone',
                     background_color: '#040914',
