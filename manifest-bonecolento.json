@@ -1,4 +1,19 @@
-... existing code ...
+{
+
+
+"name": "Boneco Lento",
+
+
+"short_name": "Boneco Lento",
+
+
+"start_url": "./bonecolento.html",
+
+
+"scope": "./",
+
+
+"display": "standalone",
 
 
 "background_color": "#040914",
