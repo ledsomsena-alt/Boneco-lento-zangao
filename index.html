@@ -224,6 +224,30 @@
             blDeferredPrompt = null;
         }
 
+        // Injeta manifest com ícone SVG embutido caso o PNG do repo não exista
+        (function setupManifestDataUrl() {
+            try {
+                const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23040914'/%3E%3Ctext x='256' y='292' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-style='italic' font-size='136' fill='%2300C2FF'%3EBL%3C/text%3E%3C/svg%3E";
+                const manifest = {
+                    name: 'Boneco Lento',
+                    short_name: 'Boneco Lento',
+                    start_url: './',
+                    scope: './',
+                    display: 'standalone',
+                    background_color: '#040914',
+                    theme_color: '#00C2FF',
+                    icons: [
+                        { src: svgIcon, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+                        { src: svgIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                const link = document.getElementById('pwa-manifest');
+                if (link) {
+                    link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+                }
+            } catch (_) {}
+        })();
+
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then((reg) => {
